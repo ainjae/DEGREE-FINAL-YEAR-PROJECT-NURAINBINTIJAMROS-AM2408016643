@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPTM SBSMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* ── Login Left Panel ── */
+    .login-left { display:flex; flex-direction:column; justify-content:space-between; padding:2.5rem 2rem; }
+    .login-left-top { display:flex; flex-direction:column; align-items:center; text-align:center; }
+
+    /* ── Announcement Board ── */
+    .login-announce {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+      backdrop-filter: blur(4px);
+    }
+    .login-announce-header {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.68rem; font-weight: 700; color: #fbbf24;
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.6rem;
+    }
+    .login-announce-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #fbbf24;
+      box-shadow: 0 0 6px #fbbf24; animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.3); }
+    }
+    .login-announce-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700; color: #fff;
+      margin-bottom: 0.4rem;
+    }
+    .login-announce-sub {
+      font-size: 0.72rem; color: rgba(255,255,255,0.65);
+      line-height: 1.6; margin-bottom: 0.9rem;
+    }
+    .login-announce-footer {
+      display: flex; align-items: center; gap: 0.4rem;
+      font-size: 0.7rem; color: rgba(255,255,255,0.5);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 0.75rem; margin-top: 0.75rem; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div id="page-login" class="login-wrap">
+    <div class="login-left">
+      <div class="login-left-top">
+        <img src="uptm_logo.png" alt="UPTM Logo" class="login-logo" />
+        <div class="login-uni">Universiti Poly-Tech Malaysia</div>
+        <div class="login-uni-sub">UPTM · Kuala Lumpur Campus</div>
+      </div>
+
+      <!-- Announcement Board -->
+      <div class="login-announce">
+        <div class="login-announce-header">
+          <div class="login-announce-dot"></div>
+          <span>Business Space Announcement</span>
+        </div>
+        <div class="login-announce-title">Now Open for Booking!</div>
+        <div class="login-announce-sub">
+          We are excited to announce that business spaces are now available for student entrepreneurs. Apply now and start your business journey!
+        </div>
+        <div id="login-spaces-list">
+          <div style="text-align:center;padding:0.75rem 0;opacity:0.6;font-size:0.75rem">Loading spaces...</div>
+        </div>
+        <div class="login-announce-footer">
+          <span>📋</span>
+          <span>Log in as a <strong>Student</strong> to submit your booking request</span>
+        </div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-card">
+        <!-- Step 1: Credentials -->
+        <div id="login-step-1">
+          <div class="login-card-title">Welcome Back</div>
+          <div class="login-card-sub">Sign in to UPTM Business Space System</div>
+          <div class="role-tabs">
+            <div class="role-tab active" id="role-admin" onclick="switchRole('admin')">
+              <div class="role-tab-icon">🔑</div>
+              <div class="role-tab-label">Admin</div>
+            </div>
+            <div class="role-tab" id="role-student" onclick="switchRole('student')">
+              <div class="role-tab-icon">🎓</div>
+              <div class="role-tab-label">Student</div>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Email Address</label>
+            <input class="input" type="email" id="login-email" placeholder="name@uptm.edu.my" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Password</label>
+            <input class="input" type="password" id="login-pass" placeholder="••••••••" />
+          </div>
+          <div id="login-err" class="alert alert-error" style="display:none"></div>
+          <button class="btn btn-primary btn-full" id="login-btn" onclick="handleLogin()">Continue →</button>
+          <div style="text-align:center;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.75rem;color:var(--muted)">
+            New student? &nbsp;<span style="color:var(--primary);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px" onclick="showRegister()">Create an account</span>
+          </div>
+        </div>
+
+        <!-- Step 4: Register -->
+        <div id="login-step-4" style="display:none">
+          <!-- Header -->
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.25rem">
+            <button onclick="showLogin()" style="width:30px;height:30px;border-radius:50%;background:#f0f4f8;border:1px solid #e2e8f2;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.9rem;color:var(--muted);flex-shrink:0">←</button>
+            <div>
+              <div class="login-card-title" style="margin-bottom:0">Create Account</div>
+              <div class="login-card-sub" style="margin-bottom:0">Register as a UPTM student</div>
+            </div>
+          </div>
+
+          <!-- Student badge -->
+          <div style="display:inline-flex;align-items:center;gap:0.4rem;background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:0.3rem 0.85rem;margin:0.9rem 0 1.1rem;font-size:0.72rem;font-weight:700;color:var(--primary)">
+            🎓 Student Registration Only
+          </div>
+
+          <!-- Form fields -->
+          <div class="input-group">
+            <label class="input-label">Full Name</label>
+            <div style="position:relative">
+              <span style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:0.9rem">👤</span>
+              <input class="input" id="reg-name" placeholder="e.g. Nurul Aisyah" style="padding-left:2.2rem" />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Student Email</label>
+            <div style="position:relative">
+              <span style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:0.9rem">✉️</span>
+              <input class="input" type="email" id="reg-email" placeholder="name@student.uptm.edu.my" style="padding-left:2.2rem" />
+            </div>
+            <div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem">Must end with <strong>@student.uptm.edu.my</strong></div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Matric Number <span style="color:var(--muted);font-weight:400;font-size:0.68rem">(optional)</span></label>
+            <div style="position:relative">
+              <span style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:0.9rem">🪪</span>
+              <input class="input" id="reg-matric" placeholder="e.g. 2021234567" style="padding-left:2.2rem" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+            <div class="input-group" style="margin-bottom:0">
+              <label class="input-label">Password</label>
+              <input class="input" type="password" id="reg-pass" placeholder="••••••••" />
+            </div>
+            <div class="input-group" style="margin-bottom:0">
+              <label class="input-label">Confirm</label>
+              <input class="input" type="password" id="reg-pass2" placeholder="••••••••" />
+            </div>
+          </div>
+
+          <!-- Password hint -->
+          <div style="background:#f8faff;border:1px solid #e2e8f2;border-radius:8px;padding:0.6rem 0.8rem;margin:0.75rem 0;font-size:0.7rem;color:var(--muted);line-height:1.6">
+            Password must have: <strong style="color:var(--text)">8+ characters</strong> · <strong style="color:var(--text)">1 uppercase</strong> · <strong style="color:var(--text)">1 number</strong> · <strong style="color:var(--text)">1 special character</strong>
+          </div>
+
+          <div id="reg-err" style="display:none;background:#fee2e2;border:1px solid #fecaca;border-radius:8px;padding:0.65rem 0.9rem;font-size:0.8rem;color:#991b1b;margin-bottom:0.75rem;font-weight:600"></div>
+          <div id="reg-success" style="display:none;background:#dcfce7;border:1px solid #bbf7d0;border-radius:8px;padding:0.65rem 0.9rem;font-size:0.8rem;color:#166534;margin-bottom:0.75rem;font-weight:600"></div>
+
+          <button class="btn btn-primary btn-full" id="reg-btn" onclick="handleRegister()">
+            Create Account
+          </button>
+
+          <div style="text-align:center;margin-top:0.9rem;padding-top:0.9rem;border-top:1px solid var(--border);font-size:0.75rem;color:var(--muted)">
+            Already have an account?
+            <span style="color:var(--primary);font-weight:700;cursor:pointer;margin-left:0.25rem" onclick="showLogin()">Sign in here</span>
+          </div>
+        </div>
+
+        <!-- Step 2: Google Authenticator OTP -->
+        <div id="login-step-2" style="display:none">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem">
+            <div style="width:42px;height:42px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0">🔐</div>
+            <div>
+              <div class="login-card-title" style="margin-bottom:0">Two-Factor Authentication</div>
+              <div style="font-size:0.75rem;color:var(--muted)">Google Authenticator required</div>
+            </div>
+          </div>
+
+          <!-- Dynamic message: changes based on whether 2FA is set up -->
+          <div id="otp-info-box" style="background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1.25rem;font-size:0.8rem;color:#92400e">
+            <div style="font-weight:700;margin-bottom:0.3rem">🔐 First Time Login</div>
+            You have not set up Google Authenticator yet. Enter <strong>any 6 digits</strong> to continue, then set up 2FA inside the app.
+          </div>
+
+          <div class="input-label" style="margin-bottom:0.5rem;display:block">6-digit code</div>
+          <div class="mfa-grid">
+            <input class="mfa-box" id="otp0" maxlength="1" inputmode="numeric" oninput="otpNext(0,this)" onkeydown="otpBack(0,event)" />
+            <input class="mfa-box" id="otp1" maxlength="1" inputmode="numeric" oninput="otpNext(1,this)" onkeydown="otpBack(1,event)" />
+            <input class="mfa-box" id="otp2" maxlength="1" inputmode="numeric" oninput="otpNext(2,this)" onkeydown="otpBack(2,event)" />
+            <input class="mfa-box" id="otp3" maxlength="1" inputmode="numeric" oninput="otpNext(3,this)" onkeydown="otpBack(3,event)" />
+            <input class="mfa-box" id="otp4" maxlength="1" inputmode="numeric" oninput="otpNext(4,this)" onkeydown="otpBack(4,event)" />
+            <input class="mfa-box" id="otp5" maxlength="1" inputmode="numeric" oninput="otpNext(5,this)" onkeydown="otpBack(5,event)" />
+          </div>
+
+          <div id="otp-timer" style="text-align:center;font-size:0.75rem;color:var(--muted);margin:0.6rem 0 0.9rem">
+            Code refreshes every <span id="otp-countdown" style="font-weight:700;color:var(--primary)">30</span>s
+          </div>
+
+          <div id="otp-err" class="alert alert-error" style="display:none"></div>
+
+          <button class="btn btn-primary btn-full" onclick="handleVerify()">Verify & Sign In</button>
+          <button class="btn btn-outline btn-full" onclick="backToStep1()" style="margin-top:0.5rem">← Back</button>
+
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.72rem;color:var(--muted);text-align:center">
+            Don't have Google Authenticator set up?<br/>
+            <span style="color:var(--primary);font-weight:600;cursor:pointer" onclick="showSetupHelp()">View setup instructions</span>
+          </div>
+        </div>
+
+        <!-- Step 3: Setup Help (shown inline) -->
+        <div id="login-step-3" style="display:none">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.25rem">
+            <button onclick="backToOtp()" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:1.1rem;padding:0">←</button>
+            <div class="login-card-title" style="margin-bottom:0">Authenticator Setup</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.25rem">
+            <div style="display:flex;gap:0.75rem;align-items:flex-start">
+              <div style="width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:0.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:0.1rem">1</div>
+              <div style="font-size:0.82rem;color:var(--text)">Download <strong>Google Authenticator</strong> from the App Store or Google Play.</div>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:flex-start">
+              <div style="width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:0.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:0.1rem">2</div>
+              <div style="font-size:0.82rem;color:var(--text)">Ask your <strong>system admin</strong> to provide your personal QR code or secret key for UPTM SBSMS.</div>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:flex-start">
+              <div style="width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:0.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:0.1rem">3</div>
+              <div style="font-size:0.82rem;color:var(--text)">In the app, tap <strong>+</strong> → <strong>Scan a QR code</strong> (or enter the key manually).</div>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:flex-start">
+              <div style="width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:0.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:0.1rem">4</div>
+              <div style="font-size:0.82rem;color:var(--text)">The <strong>UPTM SBSMS</strong> entry will appear. Use the 6-digit code shown each time you log in.</div>
+            </div>
+          </div>
+
+          <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:0.75rem;font-size:0.75rem;color:#92400e;margin-bottom:1.25rem">
+            ⚠️ Each code is valid for <strong>30 seconds only</strong>. Enter it quickly after reading from the app.
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="backToOtp()">← Back to Sign In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="page-app" style="display:none" class="app">
+    <nav class="navbar">
+      <div class="navbar-brand">
+        <img src="uptm_logo.png" alt="UPTM Logo" class="navbar-logo" />
+        <div>
+          <div class="navbar-title">UPTM</div>
+          <div class="navbar-sub">Secure Business Space Booking &amp; Payment Management System</div>
+        </div>
+      </div>
+      <div class="nav-tabs" id="nav-tabs"></div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <div class="avatar" id="nav-avatar"></div>
+        <div>
+          <div style="font-size:0.82rem;font-weight:700;color:#fff" id="nav-username"></div>
+          <div style="font-size:0.68rem;color:rgba(255,255,255,0.55);text-transform:capitalize" id="nav-role"></div>
+        </div>
+        <button class="btn btn-sm btn-outline-white" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+    <div id="page-dashboard"></div>
+    <div id="page-spaces"></div>
+    <div id="page-mybooking"></div>
+    <div id="page-pos"></div>
+    <div id="page-guide"></div>
+    <div id="page-users"></div>
+    <div id="page-sales"></div>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-overlay" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+    <div id="modal-box" class="modal" onclick="event.stopPropagation()">
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="js/data/constants.js"></script>
+  <script src="js/components/utils.js"></script>
+  <script src="js/components/login.js"></script>
+  <script src="js/components/dashboard.js"></script>
+  <script src="js/components/spaces.js"></script>
+  <script src="js/components/booking.js"></script>
+  <script src="js/components/pos.js"></script>
+  <script src="js/components/guide.js"></script>
+  <script src="js/components/users.js"></script>
+  <script src="js/components/sales.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
